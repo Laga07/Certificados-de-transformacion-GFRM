@@ -151,6 +151,15 @@ export async function handleEnvioDeclarado(prisma: Prisma, log: ethers.EventLog)
     bigint,
   ];
 
+  // Idempotente: si el indexer se corta despues de aplicar este evento pero antes de marcarlo
+  // procesado, al reiniciar lo vuelve a aplicar. Un lote tiene a lo sumo un envio por
+  // transaccion, asi que (lote, tx) identifica el traspaso.
+  const yaRegistrado = await prisma.traspaso.findFirst({
+    where: { loteId, txHashDeclarado: log.transactionHash },
+    select: { id: true },
+  });
+  if (yaRegistrado) return;
+
   await prisma.traspaso.create({
     data: {
       loteId,

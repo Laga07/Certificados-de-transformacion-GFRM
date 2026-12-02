@@ -8,6 +8,21 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    # Postgres para los tests del backend (scripts/test.mjs crea ci_test y le aplica las migraciones).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v5
 
@@ -30,6 +45,11 @@ jobs:
 
       - name: Typecheck + lint + build backend
         run: npm run backend:typecheck && npm run backend:lint && npm run build --workspace=packages/backend
+
+      - name: Tests del backend
+        run: npm run backend:test
+        env:
+          TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_test
 
       - name: Typecheck + lint frontend
         run: npm run frontend:typecheck && npm run frontend:lint

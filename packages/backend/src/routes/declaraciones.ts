@@ -19,10 +19,9 @@ import type { Declaracion } from "../generated/prisma/client.js";
 // Declaraciones de cumplimiento: retiro de certificados para un informe (ver
 // lib/declaraciones.ts y el modelo Declaracion del schema).
 
-let contratos: Promise<IndexedContracts> | null = null;
-function getContratos() {
-  if (!contratos) contratos = getIndexedContracts(getProvider());
-  return contratos;
+export interface OpcionesDeclaraciones {
+  // Los tests pasan un proveedor falso; en produccion se crea con AMOY_RPC_URL al primer uso.
+  provider?: ethers.Provider;
 }
 
 const crearSchema = z.object({
@@ -63,7 +62,15 @@ function vistaPrivada(d: Declaracion) {
   };
 }
 
-export async function declaracionesRoutes(app: FastifyInstance) {
+export async function declaracionesRoutes(app: FastifyInstance, opciones: OpcionesDeclaraciones = {}) {
+  let provider: ethers.Provider | null = opciones.provider ?? null;
+  let contratos: Promise<IndexedContracts> | null = null;
+  function red() {
+    if (!provider) provider = getProvider();
+    if (!contratos) contratos = getIndexedContracts(provider);
+    return { provider, contratos };
+  }
+
   // ---- crear (queda PENDIENTE hasta que el retiro on-chain lo confirme) ----
   app.post("/declaraciones", { preHandler: requireAuth }, async (request, reply) => {
     const body = crearSchema.safeParse(request.body);
@@ -145,8 +152,8 @@ export async function declaracionesRoutes(app: FastifyInstance) {
     if (!decl || decl.accountId !== request.account!.id) return reply.notFound("Declaración no encontrada");
     if (decl.estado === "CONFIRMADA") return { declaracion: vistaPrivada(decl) };
 
-    const c = await getContratos();
-    const provider = getProvider();
+    const { provider, contratos: contratosListos } = red();
+    const c = await contratosListos;
     const receipt = await provider.getTransactionReceipt(body.data.txHash);
     if (!receipt) return reply.conflict("La transacción todavía no está confirmada en la red. Probá de nuevo en unos segundos.");
     if (receipt.status !== 1) return reply.badRequest("La transacción de retiro falló en la red.");

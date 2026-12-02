@@ -131,6 +131,10 @@ export async function adminRoutes(app: FastifyInstance) {
     if (id === request.account!.id && body.data.rol === "USER") {
       return reply.badRequest("No podes quitarte el rol de admin a vos mismo");
     }
+    // Sin esta consulta, un id inexistente hacia fallar el update con un error 500.
+    if (!(await prisma.account.findUnique({ where: { id }, select: { id: true } }))) {
+      return reply.notFound("Cuenta no encontrada");
+    }
     const cuenta = await prisma.account.update({ where: { id }, data: { rol: body.data.rol } });
     return { cuenta: cuentaPublica(cuenta) };
   });

@@ -23,7 +23,8 @@
     "backend:lint": "npm run lint --workspace=packages/backend",
     "frontend:typecheck": "npm run typecheck --workspace=packages/frontend",
     "frontend:lint": "npm run lint --workspace=packages/frontend",
-    "ci": "npm run contracts:compile && npm run contracts:test && npm run backend:typecheck && npm run backend:lint && npm run frontend:typecheck && npm run frontend:lint"
+    "ci": "npm run contracts:compile && npm run contracts:test && npm run backend:typecheck && npm run backend:lint && npm run backend:test && npm run frontend:typecheck && npm run frontend:lint",
+    "backend:test": "npm run test --workspace=packages/backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

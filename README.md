@@ -162,6 +162,26 @@ npm run frontend:generate
 npm run dev
 ```
 
+## Tests del backend
+
+```bash
+npm run backend:test                                   # todos
+npm run backend:test -- test/declaraciones.rutas.test.ts  # uno o varios archivos
+```
+
+Corren con el test runner de Node contra una base aparte, `<base de desarrollo>_test`, que
+`packages/backend/scripts/test.mjs` crea y migra sola en el mismo PostgreSQL. Los tests vacían
+todas las tablas entre caso y caso, por eso el script y `test/helpers.ts` se niegan a correr
+contra una base cuyo nombre no termine en `_test`. Ningún test sale a la red ni manda correos:
+la red se reemplaza por un proveedor falso con recibos armados a mano. En CI corren contra un
+servicio de Postgres (`TEST_DATABASE_URL`).
+
+Cubren declaraciones y su verificación pública, la confirmación con el recibo on-chain
+(incluido un evento falsificado por otro contrato), el origen FIFO, los handlers del indexer
+(con regresiones de los bugs del primer ciclo en producción), cuentas, sesiones, tokens de un
+solo uso, vínculo de wallet, límite de intentos, perfiles, documentos, panel de administración
+y `/api/health`.
+
 ## Variables de entorno
 
 | Archivo | Variable | Descripción |

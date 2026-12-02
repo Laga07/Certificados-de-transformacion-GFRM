@@ -239,11 +239,22 @@ Avance 2026-11-24 (producto, pedido del 24/11):
 - [x] La constancia impresa conservaba la cabecera del sitio y perdía su propio encabezado
       (título, logo y código): corregido en el CSS de impresión.
 
-**Operación y calidad (siguiente bloque):**
-- [ ] Copia de respaldos fuera del servidor (bucket R2 de Cloudflare)
-- [ ] Tests del backend (declaraciones, verificación, handlers del indexer)
-- [ ] Ambiente de staging antes de mainnet
-- [ ] Revisión en móvil de todos los formularios
+**Operación y calidad (avance 2026-12-02):**
+- [ ] Copia de respaldos fuera del servidor (bucket R2 de Cloudflare). El script ya la hace si
+      existe el remoto `r2` de rclone; falta crear el bucket y el token en Cloudflare y correr
+      el comando del paso 7 de `docs/despliegue.md`.
+- [x] Tests del backend: 72 tests (`npm run backend:test`) contra una base `*_test`, también en
+      CI con un servicio de Postgres. Encontraron y corrigieron dos fallas: un traspaso
+      duplicado si el indexer reprocesaba un `EnvioDeclarado`, y un error 500 al cambiar el rol
+      de una cuenta inexistente.
+- [x] Revisión en móvil (390 px): las 34 páginas sin desborde horizontal; corregido el texto
+      que decía que el separador no necesita POL (lo necesita una vez, para registrarse).
+      Pendiente: probar a mano en un celular real los formularios que exigen wallet conectada
+      (no se pudieron simular en el navegador automático).
+- [ ] Ambiente de staging: se arma al pasar a mainnet, no antes. Hoy producción ya corre en la
+      red de prueba, así que un staging en Amoy duplicaría lo mismo. Al migrar, el stack actual
+      de Amoy pasa a `staging.valorverde.org` (mismo VPS si la memoria alcanza, o uno aparte de
+      ~6 USD/mes) y `valorverde.org` apunta al stack de mainnet.
 
 **Antes de mainnet (Sprint 4):**
 - [ ] Safe multisig para admin y `plataforma`; wallet de mainnet nueva (la clave actual se compartió en un chat)

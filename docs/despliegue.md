@@ -160,11 +160,34 @@ El cron diario (03:15) guarda la base y los documentos en `/var/backups/certific
 14 días. Un respaldo que vive en el mismo servidor no sirve si el servidor se pierde, así que
 conviene sacar una copia afuera con Cloudflare R2 (10 GB gratis):
 
-1. Cloudflare → R2 → crear bucket `certificado-backups` → crear token de API con permiso de
-   escritura sobre ese bucket.
-2. En el servidor: `sudo apt install rclone && rclone config` → nuevo remoto llamado `r2`,
-   tipo S3, proveedor Cloudflare, con las claves del token.
-3. `./deploy/backup.sh` a mano una vez para comprobar que sube.
+1. Cloudflare → **R2 Object Storage** (la primera vez pide activar el plan gratuito con una
+   tarjeta; no cobra dentro de los 10 GB) → **Create bucket** → nombre `certificado-backups`,
+   ubicación automática.
+2. R2 → **Manage API tokens** → **Create API token** → permiso **Object Read & Write**,
+   limitado al bucket `certificado-backups`. Anotar el **Access Key ID**, el **Secret Access
+   Key** y el **Account ID** (aparece en la misma pantalla y en la URL del panel). La clave
+   secreta se muestra una sola vez.
+3. En el servidor, como `deploy`, instalar rclone y crear el remoto `r2` sin preguntas
+   (reemplazar los tres valores):
+
+   ```bash
+   sudo apt install -y rclone
+   rclone config create r2 s3 provider=Cloudflare \
+     access_key_id=ACCESS_KEY_ID secret_access_key=SECRET_ACCESS_KEY \
+     endpoint=https://ACCOUNT_ID.r2.cloudflarestorage.com acl=private no_check_bucket=true
+   ```
+
+   `no_check_bucket=true` hace falta porque el token solo tiene permiso sobre ese bucket y no
+   puede listarlos todos.
+4. Probar a mano una vez: `./deploy/backup.sh` tiene que terminar con la línea
+   "copia fuera del servidor" y `rclone ls r2:certificado-backups` tiene que mostrar los dos
+   archivos del día.
+5. Opcional: en el bucket, **Settings → Object lifecycle rules**, borrar objetos de más de 90
+   días. Los respaldos pesan poco; sin esta regla se acumulan y siguen lejos de los 10 GB por
+   mucho tiempo.
+
+Los respaldos tienen datos personales (cédulas y documentos de los perfiles): el bucket queda
+privado y el token no se comparte.
 
 **Probar una restauración al menos una vez** (es la única forma de saber que el respaldo sirve):
 

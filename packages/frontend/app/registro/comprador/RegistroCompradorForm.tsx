@@ -63,9 +63,10 @@ export function RegistroCompradorForm({ registroAddress }: { registroAddress: `0
         />
       </label>
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-start gap-3 text-sm py-1 cursor-pointer">
         <input
           type="checkbox"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-forest"
           checked={empresaObligadaLey9786}
           onChange={(event) => setEmpresaObligadaLey9786(event.target.checked)}
         />

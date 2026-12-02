@@ -15,7 +15,8 @@ export default async function RegistrarEntregaPage({ searchParams }: { searchPar
       <h1 className="text-2xl font-semibold text-navy">Registrar entrega</h1>
       <p className="text-sm text-neutral-500 max-w-md">
         Quien recibe el material (intermediario o transformador verificado) registra la
-        entrega y paga el gas — el separador no necesita fondos en POL para participar.
+        entrega y paga el gas. El separador no paga nada por sus entregas; solo necesitó un poco
+        de POL una vez, para registrarse.
       </p>
       <RoleGate role={["intermediario", "transformador"]} registroAddress={deployment.RegistroEntidades}>
         <RegistrarEntregaForm

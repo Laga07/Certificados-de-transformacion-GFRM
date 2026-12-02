@@ -24,7 +24,7 @@ const PASOS = [
   {
     titulo: "Conseguí POL de prueba",
     detalle:
-      "POL es lo que paga el gas de cada transacción. En la red de prueba es gratis: pedilo al faucet oficial de Polygon con tu dirección. Si sos separador no lo necesitás: quien recibe tu material paga el gas.",
+      "POL es lo que paga el gas de cada transacción. En la red de prueba es gratis: pedilo al faucet oficial de Polygon con tu dirección. Si sos separador, solo lo necesitás una vez para registrarte: las entregas las paga quien recibe tu material.",
     enlace: { href: "/mercado/faucet", texto: "Ir a faucets" },
   },
   {

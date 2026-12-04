@@ -171,16 +171,18 @@ conviene sacar una copia afuera con Cloudflare R2 (10 GB gratis):
    (reemplazar los tres valores):
 
    ```bash
-   sudo apt install -y rclone
-   rclone config create r2 s3 provider=Cloudflare \
+   sudo apt install -y unzip
+   curl -fsSL https://rclone.org/install.sh | sudo bash
+   rclone config create r2 s3 provider=Cloudflare region=auto \
      access_key_id=ACCESS_KEY_ID secret_access_key=SECRET_ACCESS_KEY \
      endpoint=https://ACCOUNT_ID.r2.cloudflarestorage.com acl=private no_check_bucket=true
    ```
 
-   `no_check_bucket=true` hace falta porque el token solo tiene permiso sobre ese bucket y no
-   puede listarlos todos. `backup.sh` ya sube con `--checksum --no-update-modtime`: sin esas
-   opciones R2 responde "501 NotImplemented" en el primer intento (configurado así el
-   2026-12-04).
+   Usar el instalador oficial, no el paquete de Ubuntu: el de Ubuntu 24.04 es rclone 1.60
+   (2022) y con R2 fallaba el primer intento de cada archivo con "501 NotImplemented". Con
+   1.76 sube limpio (comprobado el 2026-12-04). `no_check_bucket=true` hace falta porque el
+   token solo tiene permiso sobre ese bucket y no puede listarlos todos. `backup.sh` además
+   sube con `--checksum --no-update-modtime`, que evitan operaciones que R2 no implementa.
 4. Probar a mano una vez: `./deploy/backup.sh` tiene que terminar con la línea
    "copia fuera del servidor" y `rclone ls r2:certificado-backups` tiene que mostrar los dos
    archivos del día.

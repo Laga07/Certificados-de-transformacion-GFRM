@@ -13,17 +13,21 @@ que concluye el ciclo con la emisión de un **Certificado de Transformación** (
 ## Estado
 
 - **Contratos**: Fase 1 completa y desplegada en Amoy — `RegistroEntidades`, `TokenCustodia`,
-  `CertificadoTransformacion`, `MercadoCertificados`. Compilan limpio, 46/46 tests pasando
-  (incluye una regresión que reproduce el ejemplo numérico exacto del documento de
-  arquitectura). Direcciones reales en `packages/contracts/deployments/amoy.json`. Incluye
-  gobernanza operativa: desactivar/reactivar entidades, revocar verificaciones,
-  `setPlataforma` y rescate del remanente no acreditado.
-- **Backend**: schema de Prisma + indexer + API reescritos contra los contratos nuevos,
-  corriendo contra datos reales de Amoy. Typecheck y lint limpios.
-- **Frontend**: reconstruido contra los contratos nuevos (los 5 roles, entregas, traspasos,
-  transformación, compra de certificado). Typecheck y lint limpios, probado end-to-end.
-- **Camino a producción**: ver `docs/plan-produccion.md` — revisión completa, lista de
-  tareas por prioridad y orden de sprints. Es el documento que gobierna qué sigue.
+  `CertificadoTransformacion`, `MercadoCertificados`. 60 tests (incluye el ejemplo numérico
+  exacto del documento de arquitectura, topes de gas y el traspaso de la administración a un
+  Safe). Direcciones reales en `packages/contracts/deployments/amoy.json`. Listos para mainnet:
+  deploy con el USDT real ensayado sobre una copia de Polygon.
+- **Backend**: indexer + API en producción contra Amoy, 72 tests contra una base aparte.
+- **Frontend**: en producción en https://valorverde.org. La red (Amoy o Polygon) se elige al
+  construir con `NEXT_PUBLIC_NETWORK`.
+- **Camino a producción**: `docs/plan-produccion.md` — lista de tareas por prioridad y orden de
+  sprints. Es el documento que gobierna qué sigue.
+- **Paso a mainnet**: [`docs/migracion-mainnet.md`](docs/migracion-mainnet.md), con requisitos,
+  costos y paso a paso.
+- **Incidentes**: [`docs/runbook-incidentes.md`](docs/runbook-incidentes.md), incluido el freno
+  de emergencia.
+- **Auditoría**: [`docs/auditoria-alcance.md`](docs/auditoria-alcance.md), alcance para cotizar
+  la revisión externa de los contratos.
 
 ## Operación de los contratos
 
@@ -32,8 +36,18 @@ que concluye el ciclo con la emisión de un **Certificado de Transformación** (
 VERIFIER_WALLET=0x... PAUSER_WALLET=0x... PLATAFORMA_WALLET=0x... \
   npx hardhat run scripts/grant-roles.ts --network amoy        # desde packages/contracts
 
-# Subir una implementacion nueva a un proxy UUPS (la direccion publica no cambia)
+# Subir una implementacion nueva a un proxy UUPS (la direccion publica no cambia). Si el
+# admin ya es un Safe, prepara la implementacion y deja en upgrades-safe/ el lote para firmar.
 CONTRACT=MercadoCertificados npx hardhat run scripts/upgrade.ts --network amoy
+
+# Pasar la administracion a un Safe y quitarle todos los roles al deployer (simula sin
+# CONFIRMAR=si). Paso obligatorio antes de operar en mainnet.
+SAFE_ADDRESS=0x... VERIFIER_WALLET=0x... PAUSER_WALLET=0x... \
+  npx hardhat run scripts/traspasar-admin.ts --network polygon
+
+# Ensayar el deploy de mainnet en una copia local de Polygon (no gasta nada)
+POLYGON_RPC_URL=https://polygon.drpc.org USDT_ADDRESS=0xc2132D05D31c914a87C6611C10748AEb04B58e8F \
+  PLATAFORMA_WALLET=0x<Safe> npx hardhat run scripts/deploy.ts --network polygonFork
 
 # Si una transaccion del deployer queda trabada porque la red subio de precio
 # (pasa en Amoy: el base fee salta de ~4 a ~60 gwei), reenviarla con mas comision:

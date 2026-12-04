@@ -256,13 +256,34 @@ Avance 2026-11-24 (producto, pedido del 24/11):
       de Amoy pasa a `staging.valorverde.org` (mismo VPS si la memoria alcanza, o uno aparte de
       ~6 USD/mes) y `valorverde.org` apunta al stack de mainnet.
 
-**Antes de mainnet (Sprint 4):**
-- [ ] Safe multisig para admin y `plataforma`; wallet de mainnet nueva (la clave actual se compartió en un chat)
+**Antes de mainnet (Sprint 4).** Avance 2026-12-04: todo lo que depende del código está listo;
+lo pendiente son decisiones, compras y trámites del dueño. Paso a paso en
+`docs/migracion-mainnet.md`.
+- [x] Traspaso de la administración a un Safe: `scripts/traspasar-admin.ts` (simula por
+      defecto, valida que el Safe exista en la red, relee antes de quitarle los roles al
+      deployer) y `scripts/upgrade.ts` con modo Safe (lote para el Transaction Builder). 7 tests
+      nuevos contra un Safe simulado.
+- [x] Deploy de mainnet (A12): `polygon` y `polygonFork` en Hardhat, clave de mainnet en el
+      keystore cifrado y separada de la de Amoy, `deploy.ts` exige el USDT oficial y una wallet
+      de plataforma explícita. Ensayado sobre una copia de Polygon con el USDT real: 13
+      transacciones, ~11,3M de gas.
+- [x] Backend y frontend eligen la red por configuración (`NETWORK_NAME`, `RPC_URL`,
+      `NEXT_PUBLIC_NETWORK`): en mainnet desaparecen los avisos de prueba y el faucet. Sin
+      cambios para la instalación actual de Amoy.
+- [x] Runbook de incidentes (`docs/runbook-incidentes.md`) y freno de emergencia en el panel
+      de administración (`/admin/emergencia`), que no depende de Polygonscan.
+- [x] Alcance para cotizar la auditoría (`docs/auditoria-alcance.md`).
+- [x] Test de gas con N separadores y tope por lote (A3, 2026-11-24): 60 separadores por lote,
+      peor operación ~10,4M de gas; frontend con gas estimado en vez de 3M fijos.
+- [ ] **Dueño:** contratar la auditoría externa y corregir sus hallazgos.
+- [ ] **Dueño:** revisión legal de términos y privacidad para operar con valor real.
+- [ ] **Dueño:** decidir los firmantes del Safe (recomendado 2 de 3) y crearlo en Polygon.
+- [ ] **Dueño:** wallets nuevas de deploy, verificación y pausa para mainnet; 10 POL para el
+      deploy.
+- [ ] **Dueño:** API key gratis de Etherscan en `packages/contracts/.env` para verificar el código
+      en Polygonscan (Amoy ahora, mainnet al desplegar).
+- [ ] Completar la tabla "Quién tiene qué" del runbook.
 - [ ] Rotar el token de R2 de los respaldos (también se compartió en un chat): crear uno nuevo
       en Cloudflare, `rclone config update r2 access_key_id=... secret_access_key=...` en el
-      servidor y borrar el viejo
-- [x] Test de gas con N separadores y tope por lote (A3, 2026-11-24): 60 separadores por lote,
-      peor operación ~10,4M de gas; frontend con gas estimado en vez de 3M fijos (con 3M, un
-      lote de más de ~20 separadores no se podía transformar)
-- [ ] Auditoría externa; runbook de incidentes
-- [ ] Revisión legal de términos y privacidad; plan de migración a USDT real (A12)
+      servidor y borrar el viejo.
+- [ ] Sentry para errores de frontend y API (necesita una cuenta).

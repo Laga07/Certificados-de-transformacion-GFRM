@@ -71,6 +71,9 @@ packages/contracts/typechain-types/
 packages/contracts/deployments/localhost.json
 packages/contracts/deployments/default.json
 packages/contracts/deployments/hardhat.json
+# Ensayos sobre una copia local de mainnet: direcciones de mentira que no deben confundirse con
+# el deploy real (polygon.json, que SI se trackea).
+packages/contracts/deployments/polygonFork.json
 
 # ==========================================
 # Prisma (packages/backend)

@@ -1,7 +1,8 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import hre, { network } from "hardhat";
 import { upgrades } from "@openzeppelin/hardhat-upgrades";
+import { loteTransactionBuilder } from "./lib/safe.js";
 
 // Sube una nueva implementacion a uno de los tres proxies UUPS ya desplegados. La direccion
 // del proxy (la que usan backend y frontend) no cambia; solo la logica detras.
@@ -16,6 +17,12 @@ import { upgrades } from "@openzeppelin/hardhat-upgrades";
 // variable nueva pisa una existente. Despues del upgrade: `npm run contracts:export` y
 // `npm run frontend:generate` para refrescar ABIs y hooks; el indexer no necesita reinicio
 // salvo que haya eventos nuevos (y en ese caso tambien hay que agregar sus handlers).
+//
+// Con un Safe como admin (despues de scripts/traspasar-admin.ts) el deployer ya no puede
+// hacer el upgrade. El script lo detecta y cambia de modo: valida el storage layout, despliega
+// la implementacion nueva (cualquier cuenta puede) y escribe en upgrades-safe/ un lote para el
+// Transaction Builder del Safe con la llamada upgradeToAndCall. Los firmantes lo importan,
+// revisan la direccion de la implementacion y lo aprueban.
 const PROXIES = ["RegistroEntidades", "TokenCustodia", "MercadoCertificados"] as const;
 
 async function main() {
@@ -37,6 +44,32 @@ async function main() {
 
   const implAnterior = await upgradesApi.erc1967.getImplementationAddress(proxyAddress);
   const Factory = await ethers.getContractFactory(nombre);
+
+  const proxy = await ethers.getContractAt(nombre, proxyAddress);
+  const esAdmin: boolean = await proxy.hasRole(await proxy.DEFAULT_ADMIN_ROLE(), deployer.address);
+  if (!esAdmin) {
+    console.log("Esta cuenta no es admin del proxy: se prepara el upgrade para firmarlo en el Safe.");
+    const implNueva = String(await upgradesApi.prepareUpgrade(proxyAddress, Factory, { kind: "uups" }));
+    const data = proxy.interface.encodeFunctionData("upgradeToAndCall", [implNueva, "0x"]);
+    const chainId = (await ethers.provider.getNetwork()).chainId;
+    const fecha = new Date().toISOString().slice(0, 10);
+    const lote = loteTransactionBuilder({
+      chainId,
+      nombre: `Upgrade ${nombre} ${fecha}`,
+      descripcion: `${nombre} (proxy ${proxyAddress}): implementacion ${implAnterior} -> ${implNueva}`,
+      transacciones: [{ to: proxyAddress, data }],
+    });
+    const dir = path.join(import.meta.dirname, "..", "upgrades-safe");
+    await mkdir(dir, { recursive: true });
+    const archivo = path.join(dir, `${connection.networkName}-${nombre}-${fecha}.json`);
+    await writeFile(archivo, JSON.stringify(lote, null, 2));
+    console.log(`Implementacion nueva desplegada: ${implNueva}`);
+    console.log(`Lote para el Safe: ${archivo}`);
+    console.log("Importarlo en app.safe.global → Apps → Transaction Builder, revisar y firmar.");
+    console.log("Despues de ejecutado: npm run contracts:export && npm run frontend:generate");
+    return;
+  }
+
   const upgraded = await upgradesApi.upgradeProxy(proxyAddress, Factory);
   await upgraded.waitForDeployment();
   // Los RPC publicos balancean entre nodos: la lectura inmediata puede venir de un nodo que

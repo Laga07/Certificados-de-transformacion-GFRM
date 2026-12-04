@@ -240,9 +240,9 @@ Avance 2026-11-24 (producto, pedido del 24/11):
       (título, logo y código): corregido en el CSS de impresión.
 
 **Operación y calidad (avance 2026-12-02):**
-- [ ] Copia de respaldos fuera del servidor (bucket R2 de Cloudflare). El script ya la hace si
-      existe el remoto `r2` de rclone; falta crear el bucket y el token en Cloudflare y correr
-      el comando del paso 7 de `docs/despliegue.md`.
+- [x] Copia de respaldos fuera del servidor (2026-12-04): bucket privado `certificado-backups` en
+      Cloudflare R2, token de cuenta limitado a ese bucket, remoto `r2` de rclone en el usuario
+      `deploy`. El cron de las 03:15 sube la base y los documentos de cada noche.
 - [x] Tests del backend: 72 tests (`npm run backend:test`) contra una base `*_test`, también en
       CI con un servicio de Postgres. Encontraron y corrigieron dos fallas: un traspaso
       duplicado si el indexer reprocesaba un `EnvioDeclarado`, y un error 500 al cambiar el rol

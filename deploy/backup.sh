@@ -37,7 +37,10 @@ find "$DESTINO" -name '*.gz' -mtime +"$RETENCION_DIAS" -delete
 
 if command -v rclone >/dev/null && rclone listremotes | grep -q '^r2:'; then
   echo "[$(date -Is)] copia fuera del servidor (r2:certificado-backups)"
-  rclone copy "$DESTINO" r2:certificado-backups --max-age 25h
+  # --checksum y --no-update-modtime: R2 no implementa la copia sobre si mismo que rclone usa
+  # para ajustar la fecha de cada archivo despues de subirlo (responde 501 NotImplemented). La
+  # subida igual quedaba hecha y el reintento "salia bien", pero el log se llenaba de errores.
+  rclone copy "$DESTINO" r2:certificado-backups --max-age 25h --checksum --no-update-modtime
 fi
 
 echo "[$(date -Is)] ok: $(du -h "$DESTINO/db-$FECHA.sql.gz" | cut -f1) db, $(du -h "$DESTINO/uploads-$FECHA.tar.gz" | cut -f1) documentos"

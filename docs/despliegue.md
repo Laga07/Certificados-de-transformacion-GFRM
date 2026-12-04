@@ -178,7 +178,9 @@ conviene sacar una copia afuera con Cloudflare R2 (10 GB gratis):
    ```
 
    `no_check_bucket=true` hace falta porque el token solo tiene permiso sobre ese bucket y no
-   puede listarlos todos.
+   puede listarlos todos. `backup.sh` ya sube con `--checksum --no-update-modtime`: sin esas
+   opciones R2 responde "501 NotImplemented" en el primer intento (configurado así el
+   2026-12-04).
 4. Probar a mano una vez: `./deploy/backup.sh` tiene que terminar con la línea
    "copia fuera del servidor" y `rclone ls r2:certificado-backups` tiene que mostrar los dos
    archivos del día.

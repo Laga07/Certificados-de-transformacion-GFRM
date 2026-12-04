@@ -13,6 +13,7 @@ import { Footer } from "@/components/Footer";
 import { NavMenu } from "@/components/NavMenu";
 import { wagmiServerConfig } from "@/lib/wagmiServer";
 import { getSesion } from "@/lib/sesion.server";
+import { ES_RED_DE_PRUEBA } from "@/lib/red";
 import { logoutAction } from "./login/actions";
 import logo from "../public/GFRM-Logo.png";
 
@@ -73,7 +74,9 @@ export default async function RootLayout({
           <header className="no-print border-b border-neutral-300 bg-background">
             <div className="px-4 py-1.5 flex justify-between label-mono text-[0.65rem] border-b border-neutral-200">
               <span>Registro de campo &middot; trazabilidad y Certificado de Transformación</span>
-              <span className="hidden sm:inline">Polygon Amoy (red de prueba) &middot; Costa Rica</span>
+              <span className="hidden sm:inline">
+                {ES_RED_DE_PRUEBA ? "Polygon Amoy (red de prueba)" : "Red Polygon"} &middot; Costa Rica
+              </span>
             </div>
             <div className="px-4 py-3 flex flex-wrap items-center gap-4">
               <Link

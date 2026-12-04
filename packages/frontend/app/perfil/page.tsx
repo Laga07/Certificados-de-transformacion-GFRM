@@ -7,7 +7,7 @@ export default function PerfilPage() {
   if (!deployment) {
     return (
       <p className="text-neutral-500">
-        Los contratos aún no se han desplegado en Amoy. Corré{" "}
+        Los contratos aún no están desplegados en esta red. Corré{" "}
         <code className="text-forest">npm run deploy:amoy</code> en{" "}
         <code>packages/contracts</code> y luego{" "}
         <code className="text-forest">npm run contracts:export</code> desde la raíz.

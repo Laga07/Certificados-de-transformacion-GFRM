@@ -1,3 +1,10 @@
+import { ES_RED_DE_PRUEBA, NOMBRE_RED } from "./red";
+
+// RPC publico que se sugiere cuando el de la wallet falla.
+const RPC_ALTERNATIVO = ES_RED_DE_PRUEBA
+  ? "https://polygon-amoy-bor-rpc.publicnode.com"
+  : "https://polygon-bor-rpc.publicnode.com";
+
 /**
  * Traduce errores comunes de wagmi/viem a mensajes accionables en español.
  * Sin esto, el usuario ve el mensaje crudo de la libreria (ej. "Connector not connected.
@@ -43,8 +50,8 @@ export function friendlyTxErrorMessage(error: Error): string {
     message.includes("returned too many errors")
   ) {
     return "El RPC que tu wallet tiene configurado para esta red no respondió. En MetaMask: " +
-      "Configuración > Redes > Polygon Amoy, y cambiá la URL del RPC por otra (por ejemplo " +
-      "https://rpc-amoy.polygon.technology/), después intentá de nuevo.";
+      `Configuración > Redes > ${NOMBRE_RED}, y cambiá la URL del RPC por otra (por ejemplo ` +
+      `${RPC_ALTERNATIVO}), después intentá de nuevo.`;
   }
 
   // Revert del contrato detectado al estimar el gas (lib/useEscribir.ts), antes de firmar.

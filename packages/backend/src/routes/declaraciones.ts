@@ -20,7 +20,7 @@ import type { Declaracion } from "../generated/prisma/client.js";
 // lib/declaraciones.ts y el modelo Declaracion del schema).
 
 export interface OpcionesDeclaraciones {
-  // Los tests pasan un proveedor falso; en produccion se crea con AMOY_RPC_URL al primer uso.
+  // Los tests pasan un proveedor falso; en produccion se crea con RPC_URL al primer uso.
   provider?: ethers.Provider;
 }
 

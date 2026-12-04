@@ -36,6 +36,8 @@ COPY --from=build /app/packages/backend/dist ./packages/backend/dist
 COPY --from=build /app/packages/backend/src/generated ./packages/backend/src/generated
 COPY --from=build /app/packages/backend/prisma ./packages/backend/prisma
 COPY --from=build /app/packages/backend/prisma.config.ts /app/packages/backend/package.json ./packages/backend/
+# Scripts de mantenimiento (reset-indexed.mjs para el cambio de red, ver docs/migracion-mainnet.md).
+COPY --from=build /app/packages/backend/scripts ./packages/backend/scripts
 # ABIs y direcciones desplegadas: el backend las lee de ../contracts (ver src/lib/contracts.ts).
 COPY packages/contracts/exported ./packages/contracts/exported
 COPY packages/contracts/deployments ./packages/contracts/deployments

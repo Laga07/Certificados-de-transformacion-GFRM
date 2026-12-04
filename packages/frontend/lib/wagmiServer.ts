@@ -1,5 +1,5 @@
-import { cookieStorage, createConfig, createStorage, http } from "wagmi";
-import { hardhat, polygonAmoy } from "wagmi/chains";
+import { cookieStorage, createConfig, createStorage } from "wagmi";
+import { cadenasDeLaApp, transportesDeLaApp } from "./wagmiCadenas";
 
 // Config "liviana" -- SOLO para decodificar la cookie de wagmi en el servidor
 // (app/layout.tsx, un Server Component). No puede importar nada de RainbowKit:
@@ -10,18 +10,10 @@ import { hardhat, polygonAmoy } from "wagmi/chains";
 // inicial -- no le importan los conectores -- asi que esta version sin conectores basta.
 // La config real (con RainbowKit) sigue viviendo en lib/wagmi.ts, usada unicamente por
 // app/providers.tsx (client component), donde SSR de RainbowKit si esta soportado.
-const amoyRpcUrl = process.env.NEXT_PUBLIC_AMOY_RPC_URL || polygonAmoy.rpcUrls.default.http[0];
-
-const chains =
-  process.env.NODE_ENV === "development" ? ([polygonAmoy, hardhat] as const) : ([polygonAmoy] as const);
-
 export const wagmiServerConfig = createConfig({
-  chains,
+  chains: cadenasDeLaApp,
   connectors: [],
-  transports: {
-    [polygonAmoy.id]: http(amoyRpcUrl),
-    [hardhat.id]: http(hardhat.rpcUrls.default.http[0]),
-  },
+  transports: transportesDeLaApp,
   storage: createStorage({ storage: cookieStorage }),
   ssr: true,
 });

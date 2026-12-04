@@ -35,7 +35,7 @@ export const CORS_ORIGINS = (process.env.CORS_ORIGINS ?? "http://localhost:3001"
 
 export interface OpcionesApp {
   // Proveedor de la red para las rutas que leen recibos on-chain (/declaraciones/:id/confirmar).
-  // Solo lo pasan los tests, con un proveedor falso; en produccion se crea con AMOY_RPC_URL.
+  // Solo lo pasan los tests, con un proveedor falso; en produccion se crea con RPC_URL.
   provider?: ethers.Provider;
 }
 

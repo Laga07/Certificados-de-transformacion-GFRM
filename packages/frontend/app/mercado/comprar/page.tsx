@@ -8,7 +8,7 @@ export default async function ComprarCertificadoPage({ searchParams }: { searchP
   const { emision } = await searchParams;
 
   if (!deployment) {
-    return <p className="text-neutral-500">Los contratos aún no se han desplegado en Amoy.</p>;
+    return <p className="text-neutral-500">Los contratos aún no están desplegados en esta red.</p>;
   }
 
   return (
@@ -23,7 +23,7 @@ export default async function ComprarCertificadoPage({ searchParams }: { searchP
       <RoleGate role="comprador" registroAddress={deployment.RegistroEntidades}>
         <ComprarCertificadoForm
           mercadoAddress={deployment.MercadoCertificados}
-          usdtAddress={deployment.MockUSDT}
+          usdtAddress={deployment.USDT}
           emisionInicial={emision && /^\d+$/.test(emision) ? emision : ""}
         />
       </RoleGate>

@@ -7,7 +7,7 @@ export default async function RegistrarEntregaPage({ searchParams }: { searchPar
   const { lote } = await searchParams;
 
   if (!deployment) {
-    return <p className="text-neutral-500">Los contratos aún no se han desplegado en Amoy.</p>;
+    return <p className="text-neutral-500">Los contratos aún no están desplegados en esta red.</p>;
   }
 
   return (

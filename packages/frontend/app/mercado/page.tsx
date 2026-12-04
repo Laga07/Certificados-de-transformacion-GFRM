@@ -2,6 +2,7 @@ import Link from "next/link";
 import { API_URL_SERVER as API_URL } from "@/lib/apiUrl";
 import { cabecerasDelVisitante } from "@/lib/api.server";
 import { MATERIALES } from "@/lib/catalogos";
+import { ES_RED_DE_PRUEBA } from "@/lib/red";
 
 // Catalogo de emisiones con kilos disponibles para venta primaria. Antes el comprador tenia
 // que teclear el id de emision a mano (plan de produccion, C3).
@@ -106,9 +107,11 @@ export default async function MercadoPage({ searchParams }: { searchParams: Prom
         </div>
       )}
 
-      <p className="text-xs text-foreground/60">
-        ¿Sin USDT de prueba? <Link href="/mercado/faucet" className="text-forest hover:underline">Pedí USDT y POL de prueba</Link>.
-      </p>
+      {ES_RED_DE_PRUEBA ? (
+        <p className="text-xs text-foreground/60">
+          ¿Sin USDT de prueba? <Link href="/mercado/faucet" className="text-forest hover:underline">Pedí USDT y POL de prueba</Link>.
+        </p>
+      ) : null}
     </div>
   );
 }

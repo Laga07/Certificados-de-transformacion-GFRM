@@ -1,9 +1,8 @@
 import { getDefaultConfig } from "@rainbow-me/rainbowkit";
-import { hardhat, polygonAmoy } from "wagmi/chains";
-import { cookieStorage, createConfig, createStorage, http, injected } from "wagmi";
+import { cookieStorage, createConfig, createStorage, injected } from "wagmi";
 import { metaMask } from "wagmi/connectors";
+import { cadenasDeLaApp, transportesDeLaApp } from "./wagmiCadenas";
 
-const amoyRpcUrl = process.env.NEXT_PUBLIC_AMOY_RPC_URL || polygonAmoy.rpcUrls.default.http[0];
 const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
 
 // Nota sobre el gas minimo de Polygon: se intento fijar `chain.fees.defaultPriorityFee` aca,
@@ -12,10 +11,8 @@ const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
 // entero a la wallet. El fix real esta en lib/useEscribir.ts: estima gas y precio con el RPC
 // del sitio y los pasa explicitos en cada transaccion de los formularios.
 
-// En desarrollo tambien habilitamos la chain "hardhat" (chainId 31337) para poder probar
-// contra un nodo local (`npx hardhat node`) sin necesidad de una wallet fondeada en Amoy.
-const chains =
-  process.env.NODE_ENV === "development" ? ([polygonAmoy, hardhat] as const) : ([polygonAmoy] as const);
+// La red (Amoy o Polygon) sale de lib/red.ts; ver lib/wagmiCadenas.ts.
+const chains = cadenasDeLaApp;
 
 // Cookie storage: necesario para que wagmi hidrate correctamente el estado de conexion
 // entre servidor y cliente (ver app/layout.tsx + app/providers.tsx, que pasan `initialState`
@@ -23,10 +20,7 @@ const chains =
 // de reconexion al navegar entre paginas.
 const storage = createStorage({ storage: cookieStorage });
 
-const transports = {
-  [polygonAmoy.id]: http(amoyRpcUrl),
-  [hardhat.id]: http(hardhat.rpcUrls.default.http[0]),
-};
+const transports = transportesDeLaApp;
 
 // Sin NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID, RainbowKit no puede habilitar WalletConnect v2
 // (getDefaultConfig lanza un error). En ese caso usamos conectores explicitos (MetaMask +

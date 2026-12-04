@@ -5,7 +5,7 @@ export default function RegistroCompradorPage() {
   const deployment = getDeploymentAddresses();
 
   if (!deployment) {
-    return <p className="text-neutral-500">Los contratos aún no se han desplegado en Amoy.</p>;
+    return <p className="text-neutral-500">Los contratos aún no están desplegados en esta red.</p>;
   }
 
   return (

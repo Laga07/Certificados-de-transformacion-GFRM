@@ -1,12 +1,17 @@
+import { notFound } from "next/navigation";
 import { getDeploymentAddresses } from "@/lib/addresses.server";
+import { ES_RED_DE_PRUEBA } from "@/lib/red";
 import { FaucetForm } from "./FaucetForm";
 
 export default function FaucetPage() {
+  // En mainnet no hay USDT ni POL de prueba: la pagina no existe.
+  if (!ES_RED_DE_PRUEBA) notFound();
   const deployment = getDeploymentAddresses();
 
   if (!deployment) {
-    return <p className="text-neutral-500">Los contratos aún no se han desplegado en Amoy.</p>;
+    return <p className="text-neutral-500">Los contratos aún no están desplegados en esta red.</p>;
   }
+  if (!deployment.usdtEsMock) notFound();
 
   return (
     <div className="flex flex-col gap-6 max-w-2xl">
@@ -40,7 +45,7 @@ export default function FaucetPage() {
           El contrato MockUSDT de esta plataforma tiene un faucet público: hasta 10 000 USDT por
           llamada, directo a tu wallet conectada. Necesitás tener POL primero.
         </p>
-        <FaucetForm usdtAddress={deployment.MockUSDT} />
+        <FaucetForm usdtAddress={deployment.USDT} />
       </section>
     </div>
   );

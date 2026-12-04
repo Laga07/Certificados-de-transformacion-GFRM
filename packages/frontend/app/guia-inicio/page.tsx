@@ -1,9 +1,30 @@
 import Link from "next/link";
+import { ES_RED_DE_PRUEBA, NOMBRE_RED } from "@/lib/red";
 
 export const metadata = { title: "Guía de inicio" };
 
+interface Paso {
+  titulo: string;
+  detalle: string;
+  enlace?: { href: string; texto: string; externo?: boolean };
+}
+
+// El paso del POL cambia con la red: en Amoy es gratis (faucet); en mainnet se compra.
+const PASO_POL: Paso = ES_RED_DE_PRUEBA
+  ? {
+      titulo: "Conseguí POL de prueba",
+      detalle:
+        "POL es lo que paga el gas de cada transacción. En la red de prueba es gratis: pedilo al faucet oficial de Polygon con tu dirección. Si sos separador, solo lo necesitás una vez para registrarte: las entregas las paga quien recibe tu material.",
+      enlace: { href: "/mercado/faucet", texto: "Ir a faucets" },
+    }
+  : {
+      titulo: "Conseguí un poco de POL",
+      detalle:
+        "POL es lo que paga el gas de cada transacción; cada una cuesta centavos. Compralo en un exchange y retiralo a tu wallet eligiendo la red Polygon. Si sos separador, solo lo necesitás una vez para registrarte: las entregas las paga quien recibe tu material.",
+    };
+
 // Onboarding para personas no tecnicas (plan de produccion, C10). Pasos reales en orden.
-const PASOS = [
+const PASOS: Paso[] = [
   {
     titulo: "Creá tu cuenta",
     detalle:
@@ -17,16 +38,10 @@ const PASOS = [
     enlace: { href: "https://metamask.io/download/", texto: "Descargar MetaMask ↗", externo: true },
   },
   {
-    titulo: "Agregá la red Polygon Amoy",
-    detalle:
-      "Conectá la wallet con el botón de arriba a la derecha. Si está en otra red, la plataforma te ofrece cambiar a Polygon Amoy con un clic (MetaMask pide confirmación una sola vez).",
+    titulo: `Agregá la red ${NOMBRE_RED}`,
+    detalle: `Conectá la wallet con el botón de arriba a la derecha. Si está en otra red, la plataforma te ofrece cambiar a ${NOMBRE_RED} con un clic (MetaMask pide confirmación una sola vez).`,
   },
-  {
-    titulo: "Conseguí POL de prueba",
-    detalle:
-      "POL es lo que paga el gas de cada transacción. En la red de prueba es gratis: pedilo al faucet oficial de Polygon con tu dirección. Si sos separador, solo lo necesitás una vez para registrarte: las entregas las paga quien recibe tu material.",
-    enlace: { href: "/mercado/faucet", texto: "Ir a faucets" },
-  },
+  PASO_POL,
   {
     titulo: "Completá los datos de tu entidad",
     detalle:
@@ -94,8 +109,12 @@ export default function GuiaInicioPage() {
           si tu wallet la baja, subila a 30 gwei al confirmar.
         </p>
         <p>
-          <strong>La wallet no responde</strong>: el RPC configurado en MetaMask para Amoy puede estar caído. Cambialo por{" "}
-          <span className="font-mono">https://polygon-amoy-bor-rpc.publicnode.com</span>.
+          <strong>La wallet no responde</strong>: el RPC configurado en MetaMask para {NOMBRE_RED} puede estar caído.
+          Cambialo por{" "}
+          <span className="font-mono">
+            {ES_RED_DE_PRUEBA ? "https://polygon-amoy-bor-rpc.publicnode.com" : "https://polygon-bor-rpc.publicnode.com"}
+          </span>
+          .
         </p>
         <p>
           <strong>&ldquo;La wallet ya tiene un rol asignado&rdquo;</strong>: una dirección solo puede tener un rol. Usá otra

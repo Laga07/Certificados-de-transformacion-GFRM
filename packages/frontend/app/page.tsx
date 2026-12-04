@@ -3,6 +3,7 @@ import Link from "next/link";
 import rioNuboso from "../public/rio nubosos 2.png";
 import { MATERIALES, VARIANTES_POR_MATERIAL } from "@/lib/catalogos";
 import { getSesion } from "@/lib/sesion.server";
+import { ES_RED_DE_PRUEBA } from "@/lib/red";
 import { IconEye, IconLayers, IconRoute, IconShieldCheck } from "@/components/icons";
 import { RecorridoLote } from "@/components/lobby/RecorridoLote";
 import { PasosPorRol } from "@/components/lobby/PasosPorRol";
@@ -20,7 +21,9 @@ export default async function Home() {
       {/* ---- Portada ---- */}
       <section className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center pt-2">
         <div className="flex flex-col gap-5">
-          <span className="tag-mono">Valor Verde · Costa Rica · red de prueba Polygon Amoy</span>
+          <span className="tag-mono">
+            Valor Verde · Costa Rica · {ES_RED_DE_PRUEBA ? "red de prueba Polygon Amoy" : "red Polygon"}
+          </span>
           <h1 className="text-4xl sm:text-5xl font-heading italic font-semibold leading-[1.05] text-navy text-balance">
             Del residuo al certificado, con cada kilo rastreado
           </h1>
@@ -211,19 +214,22 @@ export default async function Home() {
           Cada operación en la blockchain tiene un costo pequeño (gas) que se paga en POL.{" "}
           <strong className="text-forest">Las entregas las paga quien recibe el material</strong>, no el separador. Cada
           participante paga su propio registro inicial y las operaciones que hace él mismo: traspasar,
-          transformar, comprar o retirar sus pagos. Mientras estemos en la red de prueba, el POL es gratuito.
+          transformar, comprar o retirar sus pagos.
+          {ES_RED_DE_PRUEBA ? " Mientras estemos en la red de prueba, el POL es gratuito." : null}
         </p>
       </Revelar>
 
       {/* ---- Cierre ---- */}
       <section className="flex flex-col items-start gap-4 border-t border-neutral-300 pt-10">
         <h2 className="text-3xl font-heading italic font-semibold text-navy text-balance">
-          {conSesion ? "Seguí donde quedaste" : "Empezá hoy, en la red de prueba"}
+          {conSesion ? "Seguí donde quedaste" : ES_RED_DE_PRUEBA ? "Empezá hoy, en la red de prueba" : "Empezá hoy"}
         </h2>
         <p className="text-foreground/70 max-w-2xl">
           {conSesion
             ? "Completá los datos de tu entidad, vinculá tu wallet y registrate con tu rol."
-            : "Creá tu cuenta, seguí la guía de inicio y recorré el ciclo completo con POL y USDT de prueba, sin costo."}
+            : ES_RED_DE_PRUEBA
+              ? "Creá tu cuenta, seguí la guía de inicio y recorré el ciclo completo con POL y USDT de prueba, sin costo."
+              : "Creá tu cuenta, completá los datos de tu entidad y seguí la guía de inicio para registrarte con tu rol."}
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
@@ -236,9 +242,11 @@ export default async function Home() {
             Guía de inicio
           </Link>
         </div>
-        <p className="text-xs text-amber-800">
-          Red de prueba Polygon Amoy: el USDT es de prueba y los certificados todavía no tienen valor económico.
-        </p>
+        {ES_RED_DE_PRUEBA ? (
+          <p className="text-xs text-amber-800">
+            Red de prueba Polygon Amoy: el USDT es de prueba y los certificados todavía no tienen valor económico.
+          </p>
+        ) : null}
       </section>
     </div>
   );

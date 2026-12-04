@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { ethers } from "ethers";
 import { prisma } from "../lib/prisma.js";
+import { urlDelRpc } from "../lib/contracts.js";
 
 // Dos endpoints a proposito:
 //
@@ -18,7 +19,7 @@ const MAX_STALE_MS = Number(process.env.HEALTH_MAX_STALE_MINUTES ?? 15) * 60_000
 // Un solo provider reutilizado (antes se creaba uno por request).
 let provider: ethers.JsonRpcProvider | null = null;
 function getProvider(): ethers.JsonRpcProvider | null {
-  const url = process.env.AMOY_RPC_URL;
+  const url = urlDelRpc();
   if (!url) return null;
   if (!provider) provider = new ethers.JsonRpcProvider(url, undefined, { staticNetwork: true, batchMaxCount: 1 });
   return provider;

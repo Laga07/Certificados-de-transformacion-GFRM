@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import bosqueNuboso from "../public/bosque nuboso.png";
+import { ES_RED_DE_PRUEBA } from "@/lib/red";
 
 export function Footer() {
   return (
@@ -44,7 +45,11 @@ export function Footer() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[0.7rem] uppercase tracking-wider text-white/50">
           <p>&copy; {new Date().getFullYear()} Green Foot Recycling Materials &middot; Costa Rica</p>
-          <p>Red de prueba Polygon Amoy &middot; los montos no tienen valor económico</p>
+          <p>
+            {ES_RED_DE_PRUEBA
+              ? "Red de prueba Polygon Amoy · los montos no tienen valor económico"
+              : "Certificados registrados en la red Polygon"}
+          </p>
         </div>
       </div>
     </footer>

@@ -64,6 +64,7 @@ const env = {
   UPLOADS_DIR: mkdtempSync(path.join(tmpdir(), "certificado-uploads-")),
   // Vacios a proposito: ningun test sale a la red ni manda correos reales. dotenv no pisa una
   // variable ya definida, aunque este vacia.
+  RPC_URL: "",
   AMOY_RPC_URL: "",
   SMTP_URL: "",
   RESEND_API_KEY: "",

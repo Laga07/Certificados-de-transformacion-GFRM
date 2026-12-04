@@ -8,6 +8,7 @@ import { MATERIALES } from "@/lib/catalogos";
 import { TxButton } from "@/components/TxButton";
 import { useTxReceipt } from "@/lib/useTxReceipt";
 import { useEscribir } from "@/lib/useEscribir";
+import { ES_RED_DE_PRUEBA } from "@/lib/red";
 
 const CERO = BigInt(0);
 
@@ -135,13 +136,15 @@ export function ComprarCertificadoForm({
         </TxButton>
       )}
 
-      <p className="text-xs text-neutral-500">
-        ¿No tenés USDT de prueba?{" "}
-        <a href="/mercado/faucet" className="text-forest underline">
-          Pedilos acá
-        </a>{" "}
-        (red de prueba, sin valor real).
-      </p>
+      {ES_RED_DE_PRUEBA ? (
+        <p className="text-xs text-neutral-500">
+          ¿No tenés USDT de prueba?{" "}
+          <a href="/mercado/faucet" className="text-forest underline">
+            Pedilos acá
+          </a>{" "}
+          (red de prueba, sin valor real).
+        </p>
+      ) : null}
     </div>
   );
 }

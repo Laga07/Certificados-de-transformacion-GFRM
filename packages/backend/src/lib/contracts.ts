@@ -14,7 +14,10 @@ export interface Deployment {
   deployer: string;
   startBlock: number;
   contracts: {
-    MockUSDT: { address: string };
+    // USDT: el real en mainnet (mock=false) o el MockUSDT de prueba. Los deploys anteriores al
+    // 2026-12-04 solo traen MockUSDT.
+    USDT?: { address: string; mock: boolean };
+    MockUSDT?: { address: string };
     RegistroEntidades: { address: string };
     TokenCustodia: { address: string };
     CertificadoTransformacionImpl: { address: string };
@@ -39,10 +42,16 @@ export async function loadDeployment(networkName: string = NETWORK_NAME): Promis
   return JSON.parse(raw);
 }
 
+// RPC_URL sirve para cualquier red (NETWORK_NAME elige el deployment); AMOY_RPC_URL queda por
+// compatibilidad con los .env existentes.
+export function urlDelRpc(): string | undefined {
+  return process.env.RPC_URL || process.env.AMOY_RPC_URL || undefined;
+}
+
 export function getProvider(): ethers.JsonRpcProvider {
-  const rpcUrl = process.env.AMOY_RPC_URL;
+  const rpcUrl = urlDelRpc();
   if (!rpcUrl) {
-    throw new Error("AMOY_RPC_URL no esta definido en el entorno");
+    throw new Error("Falta RPC_URL (o AMOY_RPC_URL) en el entorno");
   }
   // batchMaxCount: 1 -- ver nota en DAPP Plastico Tesis: dRPC free plan rechaza un batch de
   // varias llamadas agrupadas si suman mas de 10,000 bloques combinados, aunque cada una

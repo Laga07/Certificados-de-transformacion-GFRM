@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { IconChevronDown } from "@/components/icons";
+import { ES_RED_DE_PRUEBA } from "@/lib/red";
 
 interface NavItem {
   href: string;
@@ -53,7 +54,8 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/declaraciones", label: "Mis declaraciones" },
       { href: "/verificar", label: "Verificar una constancia" },
       { href: "/mercado/pagos", label: "Mis pagos" },
-      { href: "/mercado/faucet", label: "USDT y POL de prueba" },
+      // Solo en la red de prueba: en mainnet no hay faucet.
+      ...(ES_RED_DE_PRUEBA ? [{ href: "/mercado/faucet", label: "USDT y POL de prueba" }] : []),
     ],
   },
 ];
@@ -63,6 +65,7 @@ const NAV_ADMIN: NavGroup = {
   items: [
     { href: "/admin", label: "Revisión de entidades" },
     { href: "/admin/cuentas", label: "Cuentas" },
+    { href: "/admin/emergencia", label: "Freno de emergencia" },
   ],
 };
 

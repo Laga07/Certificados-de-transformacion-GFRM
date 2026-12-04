@@ -7,7 +7,7 @@ export default async function NuevaDeclaracionPage({ searchParams }: { searchPar
   const { material } = await searchParams;
 
   if (!deployment) {
-    return <p className="text-neutral-500">Los contratos aún no se han desplegado en Amoy.</p>;
+    return <p className="text-neutral-500">Los contratos aún no están desplegados en esta red.</p>;
   }
 
   const materialInicial = material && /^[0-4]$/.test(material) ? Number(material) : 0;

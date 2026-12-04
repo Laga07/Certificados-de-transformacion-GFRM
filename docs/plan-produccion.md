@@ -258,6 +258,9 @@ Avance 2026-11-24 (producto, pedido del 24/11):
 
 **Antes de mainnet (Sprint 4):**
 - [ ] Safe multisig para admin y `plataforma`; wallet de mainnet nueva (la clave actual se compartió en un chat)
+- [ ] Rotar el token de R2 de los respaldos (también se compartió en un chat): crear uno nuevo
+      en Cloudflare, `rclone config update r2 access_key_id=... secret_access_key=...` en el
+      servidor y borrar el viejo
 - [x] Test de gas con N separadores y tope por lote (A3, 2026-11-24): 60 separadores por lote,
       peor operación ~10,4M de gas; frontend con gas estimado en vez de 3M fijos (con 3M, un
       lote de más de ~20 separadores no se podía transformar)
